@@ -1,0 +1,2 @@
+# Скрипты сборки запускаются на Linux и macOS
+*.sh text eol=lf
