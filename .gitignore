@@ -1,0 +1,9 @@
+# Готовая программа выкладывается в Releases, а не в код
+*.exe
+*.pdb
+settings.ini
+
+# Автотесты
+tests/out/
+dist/
+tests/tests.exe
