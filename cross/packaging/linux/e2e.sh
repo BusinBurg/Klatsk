@@ -9,6 +9,9 @@ SHOTS="$(realpath -m "${2:-e2e}")"
 mkdir -p "$SHOTS"
 export APPIMAGE_EXTRACT_AND_RUN=1
 export HOME="$(mktemp -d)"
+# На машинах GitHub XDG_CONFIG_HOME указывает в настоящий домашний каталог
+export XDG_CONFIG_HOME="$HOME/.config"
+unset XDG_DOWNLOAD_DIR
 export DISPLAY=:99
 unset WAYLAND_DISPLAY
 export XDG_SESSION_TYPE=x11

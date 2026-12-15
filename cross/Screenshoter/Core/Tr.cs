@@ -35,6 +35,11 @@ namespace Screenshoter
         static Tr()
         {
             //   ключ            ru, en, zh, hi, es, ar, fr, bn, pt, id, de, ja, tr, ko, it
+            // В общем файле здесь написано «вместе с Windows»
+            A("main.Autostart", "Запускать вместе с системой", "Start with the system", "随系统启动", "सिस्टम के साथ शुरू करें",
+                "Iniciar con el sistema", "التشغيل مع بدء النظام", "Lancer au démarrage du système", "সিস্টেমের সাথে চালু করুন",
+                "Iniciar com o sistema", "Jalankan saat sistem menyala", "Mit dem System starten", "システム起動時に開始",
+                "Sistemle birlikte başlat", "시스템 시작 시 실행", "Avvia con il sistema");
             A("x.MacPermTitle", "Нужен доступ к записи экрана", "Screen Recording permission needed", "需要屏幕录制权限",
                 "स्क्रीन रिकॉर्डिंग की अनुमति चाहिए", "Se necesita permiso de grabación de pantalla", "مطلوب إذن تسجيل الشاشة",
                 "Autorisation d’enregistrement de l’écran requise", "স্ক্রিন রেকর্ডিংয়ের অনুমতি প্রয়োজন", "É necessária a permissão de Gravação de Tela",

@@ -311,7 +311,7 @@ namespace Screenshoter
             folderSub = p.Add(L.T("main.Folder"), "", open, change, dl);
 
             p.Header(L.T("main.System"));
-            if (!Os.IsWindows) p.Add(L.T("main.Autostart"), null, auto);
+            if (!Os.IsWindows) p.Add(Tr.T("main.Autostart"), null, auto);
             p.Add(L.T("main.Notify"), null, notify);
             p.Add(L.T("main.Anim"), null, anim);
             Add(lang, -1, L.T("main.LangAuto"));
