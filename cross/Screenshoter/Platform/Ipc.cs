@@ -13,6 +13,7 @@ namespace Screenshoter
     {
         readonly Socket server;
         readonly string path;
+        readonly CancellationTokenSource stop = new CancellationTokenSource();
         public event Action<string> Command;
 
         Ipc(Socket s, string p) { server = s; path = p; }
@@ -61,19 +62,20 @@ namespace Screenshoter
             s.Bind(new UnixDomainSocketEndPoint(sock));
             s.Listen(8);
             Ipc ipc = new Ipc(s, sock);
-            Thread t = new Thread(ipc.Loop) { IsBackground = true, Name = "IPC" };
-            t.Start();
+            _ = ipc.Loop();
             return ipc;
         }
 
-        void Loop()
+        // Асинхронное ожидание: на macOS закрытие сокета не прерывает блокирующий Accept
+        // в другом потоке, и программа зависала бы при выходе
+        async Task Loop()
         {
             while (true)
             {
                 Socket c;
-                try { c = server.Accept(); }
+                try { c = await server.AcceptAsync(stop.Token); }
                 catch (Exception) { return; }
-                Task.Run(() =>
+                _ = Task.Run(() =>
                 {
                     using (c)
                     {
@@ -94,6 +96,7 @@ namespace Screenshoter
 
         public void Dispose()
         {
+            try { stop.Cancel(); } catch (Exception) { }
             try { server.Dispose(); } catch (Exception) { }
             try { File.Delete(path); } catch (Exception) { }
         }

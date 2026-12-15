@@ -21,6 +21,7 @@ env:
 jobs:
   linux:
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -36,7 +37,7 @@ jobs:
       - name: Tools for X11 tests
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb openbox xdotool x11-utils x11-apps imagemagick dbus-x11 libfuse2
+          sudo apt-get install -y --no-install-recommends xvfb openbox xdotool x11-utils x11-apps imagemagick dbus-x11 libfuse2 desktop-file-utils
 
       - name: Tests (headless UI + real X11)
         working-directory: cross
@@ -45,7 +46,7 @@ jobs:
           sleep 2
           DISPLAY=:98 openbox >/dev/null 2>&1 &
           sleep 1
-          DISPLAY=:98 SCREENSHOTER_X11_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal"
+          DISPLAY=:98 SCREENSHOTER_X11_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal" --blame-hang --blame-hang-timeout 3m
 
       - name: Build AppImage and .deb
         run: cross/packaging/linux/build.sh "${{ steps.v.outputs.version }}" dist
@@ -74,6 +75,7 @@ jobs:
 
   macos:
     runs-on: macos-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -88,7 +90,7 @@ jobs:
 
       - name: Tests (headless UI + macOS system calls)
         working-directory: cross
-        run: SCREENSHOTER_MAC_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal"
+        run: SCREENSHOTER_MAC_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal" --blame-hang --blame-hang-timeout 3m
 
       - name: Build .app and .dmg (Apple Silicon and Intel)
         run: cross/packaging/macos/build.sh "${{ steps.v.outputs.version }}" dist
