@@ -148,6 +148,16 @@ namespace Screenshoter
             return r;
         }
 
+        // Масштаб интерфейса на мониторе с такими границами
+        public static double ScalingAt(PixelRect bounds)
+        {
+            if (helper == null) helper = new Window();
+            foreach (Screen sc in helper.Screens.All)
+                if (sc.Bounds.Position == bounds.Position) return sc.Scaling > 0 ? sc.Scaling : 1;
+            Screen near = helper.Screens.ScreenFromPoint(Geo.Center(bounds));
+            return near != null && near.Scaling > 0 ? near.Scaling : 1;
+        }
+
         public async void Shoot(StartMode m)
         {
             if (overlay != null || shooting) return;

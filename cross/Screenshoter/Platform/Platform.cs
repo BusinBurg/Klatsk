@@ -75,7 +75,11 @@ namespace Screenshoter
         // Окно выбора поверх всего на нужном мониторе
         public virtual void PlaceOverlay(Window w, Monitor m)
         {
+            // Размер задаём явно: не все оконные менеджеры выполняют запрос полного экрана
+            double k = App.ScalingAt(m.Bounds);
             w.Position = m.Bounds.Position;
+            w.Width = m.Bounds.Width / k;
+            w.Height = m.Bounds.Height / k;
             w.WindowState = WindowState.FullScreen;
         }
 
