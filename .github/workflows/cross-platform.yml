@@ -116,10 +116,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Только пакеты: снимки сквозного теста в релиз не нужны
       - uses: actions/download-artifact@v4
         with:
+          name: linux
           path: dist
-          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos
+          path: dist
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
