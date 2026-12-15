@@ -7,3 +7,9 @@ settings.ini
 tests/out/
 dist/
 tests/tests.exe
+
+# Версия для Linux и macOS
+cross/**/bin/
+cross/**/obj/
+cross/Tests/out/
+e2e/

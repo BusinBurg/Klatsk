@@ -1,8 +1,8 @@
 # Скриншотер · Screenshoter
 
-Лёгкая программа для скриншотов в Windows с открытым исходным кодом. Один файл `Screenshoter.exe` (около 160 КБ), без установки и без зависимостей.
+Лёгкая программа для скриншотов с открытым исходным кодом. Для Windows — один файл `Screenshoter.exe` (около 160 КБ), без установки и без зависимостей. Есть версия для Linux и macOS.
 
-*A lightweight open-source screenshot tool for Windows: capture an area, a window or the whole screen, draw on it, then copy or save. One small portable `.exe`, 15 interface languages.*
+*A lightweight open-source screenshot tool for Windows, Linux and macOS: capture an area, a window or the whole screen, draw on it, then copy or save. 15 interface languages.*
 
 ## Скачать
 
@@ -10,6 +10,10 @@
 |---|---|
 | [**Screenshoter.exe**](../../releases/latest/download/Screenshoter.exe) | Готовая программа. Скачайте и запустите, установка не нужна |
 | [**Screenshoter-portable.zip**](../../releases/latest/download/Screenshoter-portable.zip) | Та же программа в архиве вместе с README и лицензией |
+| [**Screenshoter-x86_64.AppImage**](../../releases/latest/download/Screenshoter-x86_64.AppImage) | Linux, любой дистрибутив: сделайте файл исполняемым и запустите |
+| [**screenshoter_…_amd64.deb**](../../releases/latest) | Linux: Ubuntu, Debian, Mint и другие (файл на странице релиза) |
+| [**Screenshoter-mac-arm64.dmg**](../../releases/latest/download/Screenshoter-mac-arm64.dmg) | macOS на Apple Silicon (M1 и новее) |
+| [**Screenshoter-mac-x64.dmg**](../../releases/latest/download/Screenshoter-mac-x64.dmg) | macOS на Intel |
 | [Исходный код (.zip / .tar.gz)](../../releases/latest) | Внизу страницы релиза, чтобы собрать самому |
 
 Все версии — на странице [Releases](../../releases).
@@ -21,11 +25,70 @@
 | Windows 10 и 11, 64 бита | ✅ |
 | Windows 10 и 11, 32 бита | ✅ тот же файл: он универсальный |
 | Windows 8.1 | должно работать, не проверялось |
-| Linux, macOS | ❌ программа использует средства Windows (глобальные клавиши, снимок экрана, список окон) |
+| Linux x86_64, сеанс X11 | ✅ всё как в Windows |
+| Linux x86_64, сеанс Wayland | ✅ с ограничениями, см. [Linux и macOS](#linux-и-macos) |
+| macOS 12 и новее, Apple Silicon и Intel | ✅ нужно одно разрешение, см. [Linux и macOS](#linux-и-macos) |
 
-Нужен .NET Framework 4.8, он уже есть в Windows 10 и 11.
+Для Windows нужен .NET Framework 4.8, он уже есть в Windows 10 и 11. Версиям для Linux и macOS ничего ставить не нужно: всё нужное уже внутри.
 
 При первом запуске Windows может показать «Система Windows защитила ваш компьютер»: у файла нет платной цифровой подписи. Нажмите «Подробнее» → «Выполнить в любом случае».
+
+## Linux и macOS
+
+Это отдельная сборка из папки [`cross/`](cross/) на .NET 8 и [Avalonia](https://avaloniaui.net/). Экран выбора, редактор, настройки и все 15 языков те же, что в Windows-версии. Переводы берутся прямо из [`src/Lang.cs`](src/Lang.cs).
+
+### Установка
+
+- **AppImage:** `chmod +x Screenshoter-x86_64.AppImage`, затем запустите файл.
+- **.deb:** `sudo apt install ./screenshoter_*_amd64.deb`. Программа появится в меню приложений.
+- **macOS:** откройте .dmg и перетащите Скриншотер в «Программы». У программы нет платной подписи Apple, поэтому при первом запуске macOS скажет, что не может проверить разработчика. Щёлкните по программе правой кнопкой → «Открыть» → «Открыть». Если macOS всё равно не даёт запустить: «Системные настройки» → «Конфиденциальность и безопасность» → «Всё равно открыть».
+
+Значок появляется в трее (на Mac — в строке меню). Клавиши по умолчанию: **Ctrl + Shift + 1** — выбор области, **Ctrl + Shift + 2** — весь экран, **Ctrl + Shift + 3** — активное окно. Print Screen на Linux обычно занят системным скриншотером, а на Mac такой клавиши нет. Сочетания можно поменять в настройках. Клавиши на экране выбора те же, что в Windows, только на Mac вместо Ctrl — ⌘ (например, ⌘C — копировать, ⌘⇧Z — вернуть правку).
+
+### Что отличается от Windows
+
+| | macOS | Linux X11 | Linux Wayland |
+|---|---|---|---|
+| Выбор области, редактор, копирование, сохранение | ✅ | ✅ | ✅ |
+| Снимок экрана | ✅ после разрешения «Запись экрана» | ✅ | ✅ через системный портал; система может спросить разрешение |
+| Подсветка окна и выбор двойным щелчком | ✅ | ✅ | ❌ Wayland не даёт программам список окон, выделите окно рамкой |
+| Глобальные клавиши | ✅ особых разрешений не нужно | ✅ | ⚠️ через портал GlobalShortcuts (KDE Plasma 5.27+, GNOME 48+). Где его нет — назначьте сочетание в настройках системы на команду, см. ниже |
+| Значок в трее | ✅ в строке меню | ✅ | ⚠️ в GNOME нужно расширение AppIndicator |
+| Несколько мониторов | ✅ на каждом мониторе своё окно выбора | ✅ так же | ✅ так же |
+
+Снять все мониторы одним снимком (второе нажатие Ctrl + A в Windows-версии) здесь нельзя: выделение всегда в пределах одного монитора.
+
+**Разрешение на macOS.** При первом снимке macOS попросит разрешить «Запись экрана». Откройте «Системные настройки» → «Конфиденциальность и безопасность» → «Запись экрана», включите Скриншотер и перезапустите его. Без этого разрешения macOS отдаёт программе только обои рабочего стола без окон.
+
+**Команды.** Работающей программой можно управлять из терминала или системных сочетаний клавиш:
+
+```
+screenshoter --area      выбор области
+screenshoter --full      весь экран
+screenshoter --window    активное окно (кроме Wayland)
+screenshoter --settings  настройки
+screenshoter --quit      выйти
+```
+
+Для AppImage вместо `screenshoter` укажите путь к файлу AppImage. В Wayland без портала GlobalShortcuts назначьте эти команды на сочетания в настройках клавиатуры системы. В GNOME: «Настройки» → «Клавиатура» → «Комбинации клавиш» → «Свои комбинации».
+
+**Буфер обмена в Linux.** Чтобы копировать картинку, нужна утилита `xclip` (X11) или `wl-clipboard` (Wayland). Пакет .deb ставит их сам, для AppImage установите их через менеджер пакетов.
+
+**Где хранятся настройки:** `~/.config/Screenshoter/settings.ini` (Linux), `~/Library/Application Support/Screenshoter/settings.ini` (macOS).
+
+### Сборка из исходников
+
+Нужен [.NET SDK 8](https://dotnet.microsoft.com/download) или новее.
+
+```
+cd cross
+dotnet run --project Screenshoter
+dotnet test Tests
+```
+
+Пакеты собирают `cross/packaging/linux/build.sh` (AppImage и .deb) и `cross/packaging/macos/build.sh` (.dmg). То же самое делает GitHub Actions ([`.github/workflows/cross-platform.yml`](.github/workflows/cross-platform.yml)) на каждое изменение в `cross/`. При публикации тега `v*` готовые файлы добавляются в релиз.
+
+На Windows сборку из `cross/` можно запустить с картинкой вместо экрана, чтобы проверить интерфейс: `dotnet run --project cross/Screenshoter -- --demo picture.png`.
 
 ## Возможности
 
@@ -76,7 +139,7 @@ src\build.bat
 
 ## Где хранятся настройки
 
-`%AppData%\Screenshoter\settings.ini`
+`%AppData%\Screenshoter\settings.ini` (про Linux и macOS — в разделе выше)
 
 ## Лицензия
 

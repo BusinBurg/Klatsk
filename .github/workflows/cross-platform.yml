@@ -1,0 +1,133 @@
+# Сборка Скриншотера для Linux и macOS (папка cross/).
+# Windows-версия в src/ собирается отдельно (src\build.bat) и здесь не меняется.
+name: Linux and macOS
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['cross/**', 'src/Lang.cs', '.github/workflows/cross-platform.yml']
+  pull_request:
+    paths: ['cross/**', 'src/Lang.cs', '.github/workflows/cross-platform.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Version
+        id: v
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "version=2.0.0" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Tools for X11 tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb openbox xdotool x11-utils x11-apps imagemagick dbus-x11 libfuse2 desktop-file-utils
+
+      - name: Tests (headless UI + real X11)
+        working-directory: cross
+        run: |
+          Xvfb :98 -screen 0 1280x800x24 >/dev/null 2>&1 &
+          sleep 2
+          DISPLAY=:98 openbox >/dev/null 2>&1 &
+          sleep 1
+          DISPLAY=:98 SCREENSHOTER_X11_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal" --blame-hang --blame-hang-timeout 3m
+
+      - name: Build AppImage and .deb
+        run: cross/packaging/linux/build.sh "${{ steps.v.outputs.version }}" dist
+
+      - name: Check the .deb
+        run: |
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb | grep -E 'usr/bin/screenshoter|screenshoter.desktop|opt/screenshoter/screenshoter$'
+
+      - name: End-to-end check of the AppImage
+        run: dbus-run-session -- cross/packaging/linux/e2e.sh dist/Screenshoter-x86_64.AppImage e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-e2e-screens
+          path: e2e/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Version
+        id: v
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "version=2.0.0" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Tests (headless UI + macOS system calls)
+        working-directory: cross
+        run: SCREENSHOTER_MAC_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal" --blame-hang --blame-hang-timeout 3m
+
+      - name: Build .app and .dmg (Apple Silicon and Intel)
+        run: cross/packaging/macos/build.sh "${{ steps.v.outputs.version }}" dist
+
+      - name: Smoke test
+        run: |
+          hdiutil attach dist/Screenshoter-mac-arm64.dmg -mountpoint /tmp/scr -nobrowse
+          /tmp/scr/Screenshoter.app/Contents/MacOS/screenshoter --version
+          codesign --verify --deep /tmp/scr/Screenshoter.app
+          hdiutil detach /tmp/scr
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: |
+            dist/*.dmg
+            dist/*.app.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la dist
+          # Если релиз уже создан (например, с Windows-версией), файлы добавляются к нему
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "Linux and macOS builds of Screenshoter $TAG"
+          fi
+          gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
