@@ -47,8 +47,8 @@ namespace Screenshoter
         static L()
         {
             //   ключ            ru, en, zh, hi, es, ar, fr, bn, pt, id, de, ja, tr, ko, it
-            A("app", "Скриншотер", "Screenshoter", "Screenshoter", "Screenshoter", "Screenshoter", "Screenshoter", "Screenshoter", "Screenshoter",
-                "Screenshoter", "Screenshoter", "Screenshoter", "Screenshoter", "Screenshoter", "Screenshoter", "Screenshoter");
+            A("app", "Клацк", "Klatsk", "Klatsk", "Klatsk", "Klatsk", "Klatsk", "Klatsk", "Klatsk",
+                "Klatsk", "Klatsk", "Klatsk", "Klatsk", "Klatsk", "Klatsk", "Klatsk");
 
             // ── действия и инструменты ──
             A("act.Full", "Выделить весь экран", "Select whole screen", "选择整个屏幕", "पूरी स्क्रीन चुनें", "Seleccionar toda la pantalla", "تحديد الشاشة كاملة",

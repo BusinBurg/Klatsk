@@ -10,12 +10,12 @@ using Xunit;
 namespace Screenshoter.Tests
 {
     // Проверки на настоящей системе. В CI включаются переменными окружения:
-    //   SCREENSHOTER_X11_TESTS=1 — Linux с X-сервером (Xvfb + оконный менеджер, xdotool)
-    //   SCREENSHOTER_MAC_TESTS=1 — macOS
+    //   KLATSK_X11_TESTS=1 — Linux с X-сервером (Xvfb + оконный менеджер, xdotool)
+    //   KLATSK_MAC_TESTS=1 — macOS
     public class PlatformTests
     {
-        static bool OnX11 => Environment.GetEnvironmentVariable("SCREENSHOTER_X11_TESTS") == "1";
-        static bool OnMac => Environment.GetEnvironmentVariable("SCREENSHOTER_MAC_TESTS") == "1";
+        static bool OnX11 => Environment.GetEnvironmentVariable("KLATSK_X11_TESTS") == "1";
+        static bool OnMac => Environment.GetEnvironmentVariable("KLATSK_MAC_TESTS") == "1";
 
         static int Run(string exe, params string[] args)
         {
@@ -28,7 +28,7 @@ namespace Screenshoter.Tests
         public void X11CaptureAndWindows()
         {
             if (!OnX11) return;
-            Process eyes = Process.Start(new ProcessStartInfo("xmessage", "-geometry 300x120+200+150 screenshoter-test") { UseShellExecute = false });
+            Process eyes = Process.Start(new ProcessStartInfo("xmessage", "-geometry 300x120+200+150 klatsk-test") { UseShellExecute = false });
             try
             {
                 Thread.Sleep(1500);

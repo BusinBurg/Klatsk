@@ -19,7 +19,7 @@ namespace Screenshoter
             get
             {
                 if (!IsLinux) return false;
-                string forced = Environment.GetEnvironmentVariable("SCREENSHOTER_SESSION");
+                string forced = Environment.GetEnvironmentVariable("KLATSK_SESSION");
                 if (!string.IsNullOrEmpty(forced)) return forced == "wayland";
                 return Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") == "wayland" ||
                        !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"));
@@ -32,10 +32,10 @@ namespace Screenshoter
         {
             get
             {
-                if (IsMac) return Path.Combine(Home, "Library", "Application Support", "Screenshoter");
-                if (IsWindows) return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Screenshoter");
+                if (IsMac) return Path.Combine(Home, "Library", "Application Support", "Klatsk");
+                if (IsWindows) return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Klatsk");
                 string x = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
-                return Path.Combine(string.IsNullOrEmpty(x) ? Path.Combine(Home, ".config") : x, "Screenshoter");
+                return Path.Combine(string.IsNullOrEmpty(x) ? Path.Combine(Home, ".config") : x, "Klatsk");
             }
         }
 
@@ -191,18 +191,43 @@ namespace Screenshoter
             {
                 string appimage = Environment.GetEnvironmentVariable("APPIMAGE");
                 if (!string.IsNullOrEmpty(appimage)) return appimage;
-                return Environment.ProcessPath ?? "screenshoter";
+                return Environment.ProcessPath ?? "klatsk";
             }
         }
 
-        static string AutostartFile
+        static string AutostartFile => AutostartPath("klatsk");
+
+        static string AutostartPath(string name)
         {
-            get
+            if (IsMac) return Path.Combine(Home, "Library", "LaunchAgents", "io.github.businburg." + name + ".plist");
+            string x = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+            return Path.Combine(string.IsNullOrEmpty(x) ? Path.Combine(Home, ".config") : x, "autostart", name + ".desktop");
+        }
+
+        // До версии 2.2 программа называлась Screenshoter: один раз забираем её настройки и автозапуск
+        public static void MoveFromOldName()
+        {
+            if (IsWindows) return;   // там настройки другого формата, их переносит Windows-версия
+            try
             {
-                if (IsMac) return Path.Combine(Home, "Library", "LaunchAgents", "io.github.businburg.screenshoter.plist");
-                string x = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
-                return Path.Combine(string.IsNullOrEmpty(x) ? Path.Combine(Home, ".config") : x, "autostart", "screenshoter.desktop");
+                string old = Path.Combine(Path.GetDirectoryName(ConfigDir), "Screenshoter", "settings.ini");
+                if (!CopyOldSettings(old, Settings.DefaultFile)) return;
+                string start = AutostartPath("screenshoter");
+                if (!File.Exists(start)) return;
+                AutoStart = true;
+                File.Delete(start);
             }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        // Старый файл остаётся на месте; уже существующие новые настройки не трогаем
+        public static bool CopyOldSettings(string old, string file)
+        {
+            if (File.Exists(file) || !File.Exists(old)) return false;
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            File.Copy(old, file);
+            return true;
         }
 
         public static bool AutoStart
@@ -226,13 +251,13 @@ namespace Screenshoter
                 return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                     "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n" +
                     "<plist version=\"1.0\"><dict>\n" +
-                    "  <key>Label</key><string>io.github.businburg.screenshoter</string>\n" +
+                    "  <key>Label</key><string>io.github.businburg.klatsk</string>\n" +
                     "  <key>ProgramArguments</key><array><string>" + esc + "</string><string>--tray</string></array>\n" +
                     "  <key>RunAtLoad</key><true/>\n" +
                     "</dict></plist>\n";
             }
-            return "[Desktop Entry]\nType=Application\nName=Screenshoter\nExec=\"" + exe.Replace("\"", "\\\"") + "\" --tray\n" +
-                   "Icon=screenshoter\nX-GNOME-Autostart-enabled=true\nTerminal=false\n";
+            return "[Desktop Entry]\nType=Application\nName=Klatsk\nExec=\"" + exe.Replace("\"", "\\\"") + "\" --tray\n" +
+                   "Icon=klatsk\nX-GNOME-Autostart-enabled=true\nTerminal=false\n";
         }
     }
 }

@@ -85,7 +85,7 @@ namespace Screenshoter
 
         public static PlatformBase Create()
         {
-            string demo = Environment.GetEnvironmentVariable("SCREENSHOTER_DEMO");
+            string demo = Environment.GetEnvironmentVariable("KLATSK_DEMO");
             if (!string.IsNullOrEmpty(demo)) return new DemoPlatform(demo);
             if (Os.IsMac) return new Mac.MacPlatform();
             if (Os.IsWayland) return new Linux.WaylandPlatform();

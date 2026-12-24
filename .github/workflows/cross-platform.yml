@@ -1,4 +1,4 @@
-# Сборка Скриншотера для Linux и macOS (папка cross/).
+# Сборка Клацка для Linux и macOS (папка cross/).
 # Windows-версия в src/ собирается отдельно (src\build.bat) и здесь не меняется.
 name: Linux and macOS
 
@@ -32,7 +32,7 @@ jobs:
         id: v
         shell: bash
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "version=2.0.0" >> "$GITHUB_OUTPUT"; fi
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "version=2.2.0" >> "$GITHUB_OUTPUT"; fi
 
       - name: Tools for X11 tests
         run: |
@@ -46,7 +46,7 @@ jobs:
           sleep 2
           DISPLAY=:98 openbox >/dev/null 2>&1 &
           sleep 1
-          DISPLAY=:98 SCREENSHOTER_X11_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal" --blame-hang --blame-hang-timeout 3m
+          DISPLAY=:98 KLATSK_X11_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal" --blame-hang --blame-hang-timeout 3m
 
       - name: Build AppImage and .deb
         run: cross/packaging/linux/build.sh "${{ steps.v.outputs.version }}" dist
@@ -54,10 +54,10 @@ jobs:
       - name: Check the .deb
         run: |
           dpkg-deb --info dist/*.deb
-          dpkg-deb --contents dist/*.deb | grep -E 'usr/bin/screenshoter|screenshoter.desktop|opt/screenshoter/screenshoter$'
+          dpkg-deb --contents dist/*.deb | grep -E 'usr/bin/klatsk|klatsk.desktop|opt/klatsk/klatsk$'
 
       - name: End-to-end check of the AppImage
-        run: dbus-run-session -- cross/packaging/linux/e2e.sh dist/Screenshoter-x86_64.AppImage e2e
+        run: dbus-run-session -- cross/packaging/linux/e2e.sh dist/Klatsk-x86_64.AppImage e2e
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -74,7 +74,9 @@ jobs:
             dist/*.deb
 
   macos:
-    runs-on: macos-latest
+    # Intel: машин Apple Silicon у GitHub часто не хватает, и задача отменяется, не начавшись.
+    # Обе архитектуры собираются здесь, запуск на Apple Silicon проверяет macos-arm64.
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -86,21 +88,26 @@ jobs:
         id: v
         shell: bash
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "version=2.0.0" >> "$GITHUB_OUTPUT"; fi
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "version=2.2.0" >> "$GITHUB_OUTPUT"; fi
 
       - name: Tests (headless UI + macOS system calls)
         working-directory: cross
-        run: SCREENSHOTER_MAC_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal" --blame-hang --blame-hang-timeout 3m
+        run: KLATSK_MAC_TESTS=1 dotnet test Tests/Screenshoter.Tests.csproj -c Release --logger "console;verbosity=normal" --blame-hang --blame-hang-timeout 3m
 
       - name: Build .app and .dmg (Apple Silicon and Intel)
         run: cross/packaging/macos/build.sh "${{ steps.v.outputs.version }}" dist
 
       - name: Smoke test
         run: |
-          hdiutil attach dist/Screenshoter-mac-arm64.dmg -mountpoint /tmp/scr -nobrowse
-          /tmp/scr/Screenshoter.app/Contents/MacOS/screenshoter --version
-          codesign --verify --deep /tmp/scr/Screenshoter.app
-          hdiutil detach /tmp/scr
+          hdiutil attach dist/Klatsk-mac-x64.dmg -mountpoint /tmp/x64 -nobrowse
+          /tmp/x64/Klatsk.app/Contents/MacOS/klatsk --version
+          codesign --verify --deep /tmp/x64/Klatsk.app
+          hdiutil detach /tmp/x64
+          # Эту версию здесь не запустить: проверяем архитектуру и подпись
+          hdiutil attach dist/Klatsk-mac-arm64.dmg -mountpoint /tmp/arm64 -nobrowse
+          test "$(lipo -archs /tmp/arm64/Klatsk.app/Contents/MacOS/klatsk)" = arm64
+          codesign --verify --deep /tmp/arm64/Klatsk.app
+          hdiutil detach /tmp/arm64
 
       - uses: actions/upload-artifact@v4
         with:
@@ -108,6 +115,23 @@ jobs:
           path: |
             dist/*.dmg
             dist/*.app.zip
+
+  # Запуск на настоящем Apple Silicon. Релиз его не ждёт: см. задачу macos.
+  macos-arm64:
+    needs: macos
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos
+          path: dist
+      - name: Run the Apple Silicon build
+        run: |
+          hdiutil attach dist/Klatsk-mac-arm64.dmg -mountpoint /tmp/klatsk -nobrowse
+          /tmp/klatsk/Klatsk.app/Contents/MacOS/klatsk --version
+          hdiutil detach /tmp/klatsk
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -133,6 +157,6 @@ jobs:
           ls -la dist
           # Если релиз уже создан (например, с Windows-версией), файлы добавляются к нему
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "Linux and macOS builds of Screenshoter $TAG"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "Linux and macOS builds of Klatsk $TAG"
           fi
           gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber

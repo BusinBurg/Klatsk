@@ -2,11 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Screenshoter</string>
-  <key>CFBundleDisplayName</key><string>Screenshoter</string>
-  <key>CFBundleIdentifier</key><string>io.github.businburg.screenshoter</string>
-  <key>CFBundleExecutable</key><string>screenshoter</string>
-  <key>CFBundleIconFile</key><string>screenshoter</string>
+  <key>CFBundleName</key><string>Klatsk</string>
+  <key>CFBundleDisplayName</key><string>Klatsk</string>
+  <key>CFBundleIdentifier</key><string>io.github.businburg.klatsk</string>
+  <key>CFBundleExecutable</key><string>klatsk</string>
+  <key>CFBundleIconFile</key><string>klatsk</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>@VERSION@</string>
   <key>CFBundleVersion</key><string>@VERSION@</string>
@@ -14,7 +14,7 @@
   <!-- Значок только в строке меню, без Dock -->
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSScreenCaptureUsageDescription</key><string>Screenshoter needs to see the screen to take screenshots.</string>
+  <key>NSScreenCaptureUsageDescription</key><string>Klatsk needs to see the screen to take screenshots.</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key>
   <array>

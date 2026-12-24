@@ -622,7 +622,7 @@ namespace Screenshoter
                 }
 
             using (Font f = Theme.Ui(11.5f * K))
-                Theme.Draw(g, L.F("set.Version", "2.0"), f, new Rectangle(S(24), Height - S(40), Width - S(30), S(20)), Color.FromArgb(96, 99, 108), Theme.Left);
+                Theme.Draw(g, L.F("set.Version", "2.2"), f, new Rectangle(S(24), Height - S(40), Width - S(30), S(20)), Color.FromArgb(96, 99, 108), Theme.Left);
             using (Pen p = new Pen(Theme.Line)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
         }
     }

@@ -275,11 +275,34 @@ namespace Screenshoter.Tests
         }
 
         [Fact]
+        public void OldNameSettingsAreCopiedOnce()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "klatsk-move-" + Guid.NewGuid().ToString("N"));
+            string old = Path.Combine(dir, "Screenshoter", "settings.ini"), file = Path.Combine(dir, "Klatsk", "settings.ini");
+            try
+            {
+                Assert.False(Os.CopyOldSettings(old, file));       // переносить нечего
+                Directory.CreateDirectory(Path.GetDirectoryName(old));
+                File.WriteAllText(old, "lang=ja\nlevel=2\n");
+                Assert.True(Os.CopyOldSettings(old, file));
+                Settings s = Settings.Load(file);
+                Assert.False(s.FirstRun);
+                Assert.Equal("ja", s.Language);
+                Assert.Equal(2, s.Level);
+                Assert.True(File.Exists(old));                     // старое не удаляем
+                File.WriteAllText(file, "lang=de\n");
+                Assert.False(Os.CopyOldSettings(old, file));       // новое не затираем
+                Assert.Equal("de", Settings.Load(file).Language);
+            }
+            finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
+        }
+
+        [Fact]
         public void AutostartEntryLaunchesTray()
         {
-            string t = Os.AutostartText("/home/u/Screenshoter.AppImage");
+            string t = Os.AutostartText("/home/u/Klatsk.AppImage");
             Assert.Contains("--tray", t);
-            Assert.Contains("Screenshoter.AppImage", t);
+            Assert.Contains("Klatsk.AppImage", t);
         }
     }
 }

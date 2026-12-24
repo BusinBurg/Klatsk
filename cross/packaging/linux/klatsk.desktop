@@ -1,30 +1,30 @@
 [Desktop Entry]
 Type=Application
-Name=Screenshoter
-Name[ru]=Скриншотер
+Name=Klatsk
+Name[ru]=Клацк
 GenericName=Screenshot tool
 GenericName[ru]=Снимок экрана
 Comment=Capture an area, a window or the whole screen and draw on it
 Comment[ru]=Снимок области, окна или всего экрана с редактором
-Exec=screenshoter
-Icon=screenshoter
+Exec=klatsk
+Icon=klatsk
 Terminal=false
 Categories=Utility;Graphics;
 Keywords=screenshot;screen;capture;
-StartupWMClass=screenshoter
+StartupWMClass=klatsk
 Actions=Area;Full;Settings;
 
 [Desktop Action Area]
 Name=Select area
 Name[ru]=Выбор области
-Exec=screenshoter --area
+Exec=klatsk --area
 
 [Desktop Action Full]
 Name=Whole screen
 Name[ru]=Весь экран
-Exec=screenshoter --full
+Exec=klatsk --full
 
 [Desktop Action Settings]
 Name=Settings
 Name[ru]=Настройки
-Exec=screenshoter --settings
+Exec=klatsk --settings

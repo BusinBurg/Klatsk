@@ -20,10 +20,11 @@ Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 2
 openbox >/dev/null 2>&1 &
 sleep 1
-xmessage -geometry 420x160+300+200 "Hello from Screenshoter CI" &
+xmessage -geometry 420x160+300+200 "Hello from Klatsk CI" &
 sleep 1
 
 # Настройки заранее, чтобы при первом запуске не открывалось окно настроек
+# Папка со старым именем программы: заодно проверяем перенос настроек
 CONF="$HOME/.config/Screenshoter"
 mkdir -p "$CONF"
 printf 'area=Ctrl+Shift+D1\nfull=Ctrl+Shift+D2\nwindow=Ctrl+Shift+D3\nanimations=0\nnotify=1\n' > "$CONF/settings.ini"
@@ -57,6 +58,7 @@ import -window root "$SHOTS/4-saved.png"
 "$APP" --quit || true
 sleep 2
 
+[ -f "$HOME/.config/Klatsk/settings.ini" ] || { echo "E2E: old settings were not moved"; exit 1; }
 FILE="$(ls "$HOME"/Downloads/*.png 2>/dev/null | head -1 || true)"
 if [ -z "$FILE" ]; then
   echo "E2E: screenshot file was not saved"; cat "$SHOTS/app.log"; exit 1
