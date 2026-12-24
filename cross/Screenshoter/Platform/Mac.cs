@@ -139,7 +139,7 @@ namespace Screenshoter.Mac
             c.Windows = Windows(out c.Foreground);
 
             // Системная утилита снимает каждый монитор в его настоящем разрешении
-            string dir = Path.Combine(Path.GetTempPath(), "screenshoter-" + Environment.ProcessId);
+            string dir = Path.Combine(Path.GetTempPath(), "klatsk-" + Environment.ProcessId);
             Directory.CreateDirectory(dir);
             try
             {

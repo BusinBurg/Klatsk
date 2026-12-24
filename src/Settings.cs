@@ -92,7 +92,7 @@ namespace Screenshoter
 
         public static string DefaultFile
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Screenshoter", "settings.ini"); }
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Klatsk", "settings.ini"); }
         }
 
         public string SaveFolder { get { return Folder.Length > 0 ? Folder : Native.Downloads(); } }
@@ -167,6 +167,34 @@ namespace Screenshoter
             catch (UnauthorizedAccessException) { }
         }
 
+        // До версии 2.2 программа называлась Screenshoter: один раз забираем её настройки и автозапуск
+        public static void MoveFromOldName()
+        {
+            string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Screenshoter", "settings.ini");
+            try
+            {
+                if (!CopyOldSettings(old, DefaultFile)) return;
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true))
+                {
+                    if (k == null || k.GetValue("Screenshoter") == null) return;
+                    AutoStart = true;
+                    k.DeleteValue("Screenshoter", false);
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (System.Security.SecurityException) { }
+        }
+
+        // Старый файл остаётся на месте; уже существующие новые настройки не трогаем
+        public static bool CopyOldSettings(string old, string file)
+        {
+            if (File.Exists(file) || !File.Exists(old)) return false;
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            File.Copy(old, file);
+            return true;
+        }
+
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
         public static bool AutoStart
@@ -174,14 +202,14 @@ namespace Screenshoter
             get
             {
                 using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey))
-                    return k != null && k.GetValue("Screenshoter") != null;
+                    return k != null && k.GetValue("Klatsk") != null;
             }
             set
             {
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
-                    if (value) k.SetValue("Screenshoter", "\"" + Application.ExecutablePath + "\" --tray");
-                    else k.DeleteValue("Screenshoter", false);
+                    if (value) k.SetValue("Klatsk", "\"" + Application.ExecutablePath + "\" --tray");
+                    else k.DeleteValue("Klatsk", false);
                 }
             }
         }

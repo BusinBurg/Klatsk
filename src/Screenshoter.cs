@@ -9,9 +9,9 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Скриншотер")]
-[assembly: AssemblyProduct("Скриншотер")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyTitle("Клацк")]
+[assembly: AssemblyProduct("Клацк")]
+[assembly: AssemblyVersion("2.2.0.0")]
 
 namespace Screenshoter
 {
@@ -66,7 +66,7 @@ namespace Screenshoter
         struct RECT { public int L, T, R, B; }
 
         public const int WM_HOTKEY = 0x0312;
-        public static readonly int ShowSettingsMessage = RegisterWindowMessage("Screenshoter.ShowSettings");
+        public static readonly int ShowSettingsMessage = RegisterWindowMessage("Klatsk.ShowSettings");
 
         public static float ScaleAt(Point screenPoint)
         {
@@ -354,7 +354,7 @@ namespace Screenshoter
                 else if (args[i] == "--tray") trayOnly = true;
             }
             bool created;
-            using (Mutex m = new Mutex(true, "Local\\Screenshoter.SingleInstance", out created))
+            using (Mutex m = new Mutex(true, "Local\\Klatsk.SingleInstance", out created))
             {
                 if (!created)
                 {
@@ -364,6 +364,7 @@ namespace Screenshoter
                 }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
+                if (file == Settings.DefaultFile) Settings.MoveFromOldName();
                 Settings settings = Settings.Load(file);
                 L.Set(settings.Language);
                 Application.Run(new App(settings));

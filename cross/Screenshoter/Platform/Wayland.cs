@@ -36,7 +36,7 @@ namespace Screenshoter.Linux
             finally { gate.Release(); }
         }
 
-        public static string NewToken() { return "screenshoter" + Guid.NewGuid().ToString("N").Substring(0, 12); }
+        public static string NewToken() { return "klatsk" + Guid.NewGuid().ToString("N").Substring(0, 12); }
 
         // Вызов портала с ответом через сигнал Request.Response
         public static async Task<(uint code, Dictionary<string, VariantValue> results)> Request(

@@ -12,7 +12,7 @@ namespace Screenshoter
             get
             {
                 Version v = Assembly.GetExecutingAssembly().GetName().Version;
-                return v == null ? "2.0" : v.Major + "." + v.Minor + (v.Build > 0 ? "." + v.Build : "");
+                return v == null ? "2.2" : v.Major + "." + v.Minor + (v.Build > 0 ? "." + v.Build : "");
             }
         }
 
@@ -22,20 +22,20 @@ namespace Screenshoter
             get
             {
                 string p = Os.LaunchPath;
-                if (p.StartsWith("/usr/bin/") || p.StartsWith("/opt/screenshoter/")) return "screenshoter";
+                if (p.StartsWith("/usr/bin/") || p.StartsWith("/opt/klatsk/")) return "klatsk";
                 return p.Contains(' ') ? "\"" + p + "\"" : p;
             }
         }
 
         const string Help =
-            "Screenshoter " + "{0}" + "\n\n" +
-            "  screenshoter              start in the tray (or open settings of the running copy)\n" +
-            "  screenshoter --area       select an area\n" +
-            "  screenshoter --full       select the whole screen\n" +
-            "  screenshoter --window     select the active window (not on Wayland)\n" +
-            "  screenshoter --tray       start silently in the tray\n" +
-            "  screenshoter --quit       quit the running copy\n" +
-            "  screenshoter --settings-file <path>   use another settings file\n";
+            "Klatsk " + "{0}" + "\n\n" +
+            "  klatsk              start in the tray (or open settings of the running copy)\n" +
+            "  klatsk --area       select an area\n" +
+            "  klatsk --full       select the whole screen\n" +
+            "  klatsk --window     select the active window (not on Wayland)\n" +
+            "  klatsk --tray       start silently in the tray\n" +
+            "  klatsk --quit       quit the running copy\n" +
+            "  klatsk --settings-file <path>   use another settings file\n";
 
         [STAThread]
         public static int Main(string[] args)
@@ -53,7 +53,7 @@ namespace Screenshoter
                     case "--full": command = "full"; break;
                     case "--window": command = "window"; break;
                     case "--quit": command = "quit"; break;
-                    case "--demo": if (i + 1 < args.Length) Environment.SetEnvironmentVariable("SCREENSHOTER_DEMO", args[++i]); break;
+                    case "--demo": if (i + 1 < args.Length) Environment.SetEnvironmentVariable("KLATSK_DEMO", args[++i]); break;
                     case "--version": Console.WriteLine(Version); return 0;
                     case "-h": case "--help": Console.WriteLine(string.Format(Help, Version)); return 0;
                 }
@@ -71,6 +71,7 @@ namespace Screenshoter
             }
             if (command == "quit") return 0;
 
+            if (file == Settings.DefaultFile) Os.MoveFromOldName();
             Settings settings = Settings.Load(file);
             Os.SetLanguage(settings.Language);
             App.Config = settings;
@@ -89,7 +90,7 @@ namespace Screenshoter
             return AppBuilder.Configure<App>()
                 .UsePlatformDetect()
                 .With(new MacOSPlatformOptions { ShowInDock = false })
-                .With(new X11PlatformOptions { WmClass = "screenshoter" })
+                .With(new X11PlatformOptions { WmClass = "klatsk" })
                 .LogToTrace();
         }
     }

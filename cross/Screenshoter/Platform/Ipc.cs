@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Screenshoter
 {
     // Одна копия программы. Вторая передаёт команду первой и выходит:
-    // так работают `screenshoter --area` и системные сочетания в Wayland.
+    // так работают `klatsk --area` и системные сочетания в Wayland.
     sealed class Ipc : IDisposable
     {
         readonly Socket server;
@@ -24,10 +24,10 @@ namespace Screenshoter
             {
                 string dir = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");
                 if (Os.IsMac || string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
-                    dir = Os.IsMac ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Caches", "Screenshoter")
+                    dir = Os.IsMac ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Caches", "Klatsk")
                                    : Path.GetTempPath();
                 Directory.CreateDirectory(dir);
-                return Path.Combine(dir, "screenshoter-" + Environment.UserName + ".sock");
+                return Path.Combine(dir, "klatsk-" + Environment.UserName + ".sock");
             }
         }
 

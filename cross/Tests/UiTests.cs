@@ -151,7 +151,7 @@ namespace Screenshoter.Tests
             Dispatcher.UIThread.RunJobs();
             Assert.NotNull(v.Input);
             Snap(w, "03-typing");
-            v.TypeText("Привет, Screenshoter!");
+            v.TypeText("Привет, Klatsk!");
             Assert.Equal(8, v.ShapeCount);
             Snap(w, "04-edited");
 

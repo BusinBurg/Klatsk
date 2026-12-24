@@ -40,7 +40,7 @@ namespace Screenshoter
 
         static string Temp(byte[] png)
         {
-            string f = Path.Combine(Path.GetTempPath(), "screenshoter-clip-" + Guid.NewGuid().ToString("N") + ".png");
+            string f = Path.Combine(Path.GetTempPath(), "klatsk-clip-" + Guid.NewGuid().ToString("N") + ".png");
             File.WriteAllBytes(f, png);
             return f;
         }

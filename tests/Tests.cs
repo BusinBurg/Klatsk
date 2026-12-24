@@ -60,6 +60,10 @@ static class T {
   Anim.Enabled=false;
   // настройки
   SettingsForm sf=new SettingsForm(s,delegate{return null;},Icon.ExtractAssociatedIcon(typeof(T).Assembly.Location)); sf.Show(); Ck("no default conflict",sf.FindConflict()==null);
+  string md=Path.Combine(o,"move"); if(Directory.Exists(md)) Directory.Delete(md,true); string mo=Path.Combine(md,"old.ini"), mn=Path.Combine(md,"new","settings.ini");
+  Ck("nothing to move",!Settings.CopyOldSettings(mo,mn)); Directory.CreateDirectory(md); File.WriteAllText(mo,"lang=ja");
+  Ck("old settings moved",Settings.CopyOldSettings(mo,mn) && Settings.Load(mn).Language=="ja" && File.Exists(mo));
+  File.WriteAllText(mn,"lang=de"); Ck("new settings kept",!Settings.CopyOldSettings(mo,mn) && Settings.Load(mn).Language=="de");
   for(int p=0;p<4;p++){ sf.ShowPage(p); Screen(sf,o+"/settings"+p+".png"); }
   sf.BoxFor(Act.Pen).Value=Keys.M; sf.Commit(); Ck("conflict shown: "+sf.Error,!sf.IsDisposed&&sf.Error.Length>0); sf.ShowPage(2); Screen(sf,o+"/settings_err.png");
   sf.BoxFor(Act.Pen).Value=Keys.F2; Ck("error cleared",sf.Error.Length==0); sf.Commit(); s=Settings.Load(Path.Combine(o,"s.ini")); Ck("rebind saved",s.Keymap[Act.Pen]==Keys.F2&&s.ActFor(Keys.P)==Act.None);

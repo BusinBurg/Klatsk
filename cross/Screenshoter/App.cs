@@ -31,10 +31,10 @@ namespace Screenshoter
 
         public override void Initialize()
         {
-            Name = "Screenshoter";
+            Name = "Klatsk";
             RequestedThemeVariant = ThemeVariant.Dark;
             Styles.Add(new FluentTheme());
-            Styles.Add(new StyleInclude(new Uri("avares://screenshoter/")) { Source = new Uri("avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml") });
+            Styles.Add(new StyleInclude(new Uri("avares://klatsk/")) { Source = new Uri("avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml") });
             Resources["SystemAccentColor"] = Look.Accent;
             Resources["SystemAccentColorLight1"] = Look.AccentHot;
             Resources["SystemAccentColorDark1"] = Look.Accent;
@@ -51,7 +51,7 @@ namespace Screenshoter
             base.OnFrameworkInitializationCompleted();
         }
 
-        static Stream Asset(string name) { return AssetLoader.Open(new Uri("avares://screenshoter/Assets/" + name)); }
+        static Stream Asset(string name) { return AssetLoader.Open(new Uri("avares://klatsk/Assets/" + name)); }
 
         void Start()
         {
